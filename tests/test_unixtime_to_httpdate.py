@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Copyright © 2023 Jamie Nguyen <j@jamielinux.com>
 # SPDX-License-Identifier: MIT
 
+import locale
 import sys
 
 import pytest
@@ -50,3 +51,15 @@ def test_unixtime_good(value, expected):
 def test_unixtime_bad(value):
     with pytest.raises(ValueError, match="is out of range"):
         unixtime_to_httpdate(value)
+
+
+def test_unixtime_locale_independent():
+    previous = locale.setlocale(locale.LC_TIME)
+    try:
+        try:
+            locale.setlocale(locale.LC_TIME, ("fr_FR", "UTF-8"))
+        except locale.Error:
+            pytest.skip("fr_FR.UTF-8 locale is not available")
+        assert unixtime_to_httpdate(784111777) == "Sun, 06 Nov 1994 08:49:37 GMT"
+    finally:
+        locale.setlocale(locale.LC_TIME, previous)

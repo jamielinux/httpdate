@@ -300,7 +300,11 @@ def unixtime_to_httpdate(unixtime: int) -> str:
         raise ValueError(msg) from None
 
     # IMF-fixdate format.
-    return date.strftime("%a, %d %b %Y %H:%M:%S GMT")
+    return (
+        f"{WEEKDAYS[date.weekday()][1]}, {date.day:02d} "
+        f"{list(MONTHS)[date.month - 1]} {date.year:04d} "
+        f"{date.hour:02d}:{date.minute:02d}:{date.second:02d} GMT"
+    )
 
 
 def is_valid_httpdate(httpdate: str) -> bool:
